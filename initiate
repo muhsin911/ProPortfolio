@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# Usage:
+#   ./initiate.sh           # docker-compose up (foreground)
+#   ./initiate.sh -d        # docker-compose up -d (detached)
+#   ./initiate.sh -b        # docker-compose build then up (foreground)
+#   ./initiate.sh -b -d     # docker-compose build then up -d (detached)
+
+BUILD=false
+DETACHED=false
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -b|--build)
+            BUILD=true
+            shift
+            ;;
+        -d|--detached)
+            DETACHED=true
+            shift
+            ;;
+        *)
+            echo "Unknown option: $1"
+            echo "Usage: $0 [-b|--build] [-d|--detached]"
+            exit 1
+            ;;
+    esac
+done
+
+if $BUILD; then
+    echo "Building Docker images..."
+    docker-compose build
+fi
+
+if $DETACHED; then
+    echo "Starting containers (detached)..."
+    docker-compose up -d
+else
+    echo "Starting containers (foreground)..."
+    docker-compose up
+fi
